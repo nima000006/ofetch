@@ -295,16 +295,17 @@ const json = await ofetch.native("/sushi").then((r) => r.json());
 **Example:** Handle SSE response:
 
 ```js
-const stream = await ofetch("/sse");
-const reader = stream.getReader();
-const decoder = new TextDecoder();
+const stream = await ofetch("/sse", { responseType: "stream" });
+const reader = stream.pipeThrough(new TextDecoderStream()).getReader();
+
 while (true) {
-  const { done, value } = await reader.read();
+  const { done, value: text } = await reader.read();
   if (done) break;
-  // Here is the chunked text of the SSE response.
-  const text = decoder.decode(value);
+  // Process the decoded text chunk.
 }
 ```
+
+`TextDecoderStream` preserves UTF-8 characters split across chunks. A decoded chunk may still contain only part of an SSE event, or several events. Use an SSE parser or buffer text until a complete event is available.
 
 ## 🕵️ Proxy Support
 
